@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | KnowledgeOS AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #818cf8;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @keyframes pageFadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg) 70%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-main);
+      padding: 20px;
+      overflow: hidden;
+      animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* --- Vibrant Animated Background Orbs --- */
+    .bg-orbs {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      animation: swivel 15s infinite alternate ease-in-out;
+    }
+    .orb-1 {
+      width: 40vw; height: 40vw;
+      background: rgba(99, 102, 241, 0.4);
+      top: -10%; left: -10%;
+      animation-delay: 0s;
+      animation-duration: 18s;
+    }
+    .orb-2 {
+      width: 35vw; height: 35vw;
+      background: rgba(139, 92, 246, 0.4);
+      bottom: -20%; right: -10%;
+      animation-delay: -5s;
+      animation-duration: 22s;
+    }
+    .orb-3 {
+      width: 30vw; height: 30vw;
+      background: rgba(236, 72, 153, 0.35);
+      top: 40%; left: 60%;
+      animation-delay: -10s;
+      animation-duration: 25s;
+    }
+    .orb-4 {
+      width: 38vw; height: 38vw;
+      background: rgba(6, 182, 212, 0.3);
+      top: 20%; left: 20%;
+      animation-delay: -14s;
+      animation-duration: 20s;
+    }
+    
+    #polkaCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    
+    @keyframes swivel {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      33% { transform: translate(10vw, -15vh) scale(1.1) rotate(45deg); }
+      66% { transform: translate(-10vw, 10vh) scale(0.9) rotate(-45deg); }
+      100% { transform: translate(5vw, 5vh) scale(1.2) rotate(90deg); }
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 1;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(to right, #fff, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    p.subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+      display: none;
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <canvas id="polkaCanvas"></canvas>
+
+<div class="login-box">
+  <div class="logo-container">
+    <div class="logo-icon">
+      <svg width="24" height="24" fill="none" stroke="white" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    </div>
+    <span class="logo-text">KnowledgeOS</span>
+  </div>
+
+  <h2>Welcome Back</h2>
+  <p class="subtitle">Sign in to access enterprise AI intelligence</p>
+
+  <div id="errorAlert" class="alert"></div>
+
+  <div class="form-group">
+    <label for="username">Username</label>
+    <input id="username" placeholder="Enter your username" autocomplete="username" autofocus>
+  </div>
+
+  <div class="form-group">
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+  </div>
+
+  <button id="loginBtn" onclick="login()">Sign In</button>
+
+  <div class="footer">
+    Multi-Tenant AI Platform &bull; Secure Access
+  </div>
+</div>
+
+<script>
+  const API_BASE = window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || window.location.port !== '5000' ? "http://localhost:5000" : window.location.origin;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') login();
+  });
+
+  async function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const alertBox = document.getElementById("errorAlert");
+    const loginBtn = document.getElementById("loginBtn");
+
+    alertBox.style.display = "none";
+
+    if (!username || !password) {
+      alertBox.innerText = "Please enter both username and password.";
+      alertBox.style.display = "block";
+      return;
+    }
+
+    loginBtn.innerText = "Signing in...";
+    loginBtn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = `${API_BASE}/index.html`;
+      } else {
+        alertBox.innerText = data.error || "Login failed. Please check your credentials.";
+        alertBox.style.display = "block";
+      }
+    } catch (err) {
+      alertBox.innerText = "Server error. Could not connect to API.";
+      alertBox.style.display = "block";
+    } finally {
+      loginBtn.innerText = "Sign In";
+      loginBtn.disabled = false;
+    }
+  }
+
+  /* --- Moving Polka Dots Canvas Animation --- */
+  (function initPolkaDots() {
+    const canvas = document.getElementById("polkaCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    let width, height, dots = [];
+    
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      createDots();
+    }
+
+    function createDots() {
+      dots = [];
+      const count = Math.floor((width * height) / 9000);
+      for (let i = 0; i < count; i++) {
+        dots.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 2.2 + 0.8,
+          alpha: Math.random() * 0.4 + 0.2,
+          speedX: (Math.random() - 0.5) * 0.4,
+          speedY: (Math.random() - 0.5) * 0.4,
+          pulseSpeed: Math.random() * 0.02 + 0.005,
+          pulse: Math.random() * Math.PI
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      dots.forEach(d => {
+        d.x += d.speedX;
+        d.y += d.speedY;
+
+        if (d.x < 0) d.x = width;
+        if (d.x > width) d.x = 0;
+        if (d.y < 0) d.y = height;
+        if (d.y > height) d.y = 0;
+
+        d.pulse += d.pulseSpeed;
+        const opacity = d.alpha + Math.sin(d.pulse) * 0.15;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, opacity)})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    animate();
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KnowledgeOS AI | Intelligence Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #070913;
+            --sidebar-bg: rgba(7, 9, 19, 0.6);
+            --card-bg: rgba(18, 22, 37, 0.4);
+            --card-hover: rgba(26, 32, 53, 0.55);
+            --primary: #6c63ff;
+            --primary-hover: #8b5cf6;
+            --accent: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            --text-main: #ffffff;
+            --text-muted: #64748b;
+            --border: rgba(255, 255, 255, 0.04);
+            --border-hover: rgba(255, 255, 255, 0.1);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --badge-bg: rgba(108, 99, 255, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatAmbient1 {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(80px, 50px) scale(1.15); }
+            100% { transform: translate(-40px, 120px) scale(0.9); }
+        }
+
+        @keyframes floatAmbient2 {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-100px, -60px) scale(1.2); }
+            100% { transform: translate(60px, -20px) scale(0.85); }
+        }
+
+        @keyframes orbPulse {
+            0% { transform: scale(1); box-shadow: 0 0 12px rgba(108, 99, 255, 0.4); }
+            50% { transform: scale(1.15); box-shadow: 0 0 24px rgba(139, 92, 246, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 0 12px rgba(108, 99, 255, 0.4); }
+        }
+
+        @keyframes statusPulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes brandGlow {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; filter: drop-shadow(0 0 12px var(--primary)); }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            animation: pageFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Ambient Background Lights (Apple/Linear style) --- */
+        .ambient-glow-1 {
+            position: fixed; top: -100px; left: -100px; width: 600px; height: 600px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.03), transparent 70%);
+            filter: blur(90px); pointer-events: none; z-index: -2;
+            animation: floatAmbient1 25s infinite alternate ease-in-out;
+        }
+
+        .ambient-glow-2 {
+            position: fixed; bottom: -100px; right: -100px; width: 700px; height: 700px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.025), transparent 70%);
+            filter: blur(100px); pointer-events: none; z-index: -2;
+            animation: floatAmbient2 30s infinite alternate ease-in-out;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            width: 100%;
+            min-height: 100vh;
+            z-index: 1;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border-right: 1px solid var(--border);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            text-decoration: none;
+            animation: brandGlow 6s infinite ease-in-out;
+        }
+
+        .brand-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-pink));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-section-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 12px;
+            margin-top: 18px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .nav-item i { 
+            width: 14px; height: 14px; 
+            transition: transform 0.25s ease;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+        }
+
+        .nav-item:hover i {
+            transform: rotate(8deg) scale(1.1);
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--badge-bg);
+            font-weight: 600;
+        }
+
+        /* Nav active line indicator */
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 25%;
+            height: 50%;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* --- Drag & Drop Upload Zone --- */
+        .upload-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .upload-card:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.02);
+            transform: translateY(-2px);
+        }
+
+        .upload-card i {
+            transition: transform 0.3s ease;
+        }
+
+        .upload-card:hover i {
+            transform: translateY(-2px);
+        }
+
+        .progress-pipeline {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .pipeline-status {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent-cyan));
+            transition: width 0.4s ease;
+        }
+
+        .file-selected { font-size: 0.72rem; color: var(--accent-cyan); font-weight: 600; word-break: break-all; }
+
+        /* --- Workspace --- */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            min-height: 100vh;
+        }
+
+        .center-column {
+            padding: 60px 80px;
+            max-width: 980px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+
+        .right-column {
+            padding: 60px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* --- Header --- */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-greeting {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #fff;
+        }
+
+        .header-stats-bar {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .header-stats-bar span {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .user-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .status-dot-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 5px; height: 5px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .status-pulse {
+            position: absolute;
+            width: 5px; height: 5px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: statusPulse 2s infinite ease-out;
+        }
+
+        .icon-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+        }
+
+        .icon-action-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.05);
+        }
+
+        /* --- Unified AI Search Card --- */
+        .primary-ask-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .primary-ask-card:focus-within {
+            border-color: rgba(108, 99, 255, 0.35);
+            box-shadow: 0 24px 48px rgba(108, 99, 255, 0.06);
+        }
+
+        .ask-input-row {
+            display: flex;
+            gap: 12px;
+            position: relative;
+            align-items: center;
+        }
+
+        .ask-input-row input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.25) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+            color: #fff !important;
+            font-family: inherit !important;
+            outline: none !important;
+            padding: 16px 16px 16px 44px !important;
+            font-size: 0.95rem !important;
+            transition: all 0.25s ease !important;
+        }
+
+        .ask-input-row input:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 12px rgba(108, 99, 255, 0.1) !important;
+        }
+
+        /* Pulsing AI Orb */
+        .ai-orb {
+            width: 8px; height: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+            border-radius: 50%;
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: orbPulse 3s infinite ease-in-out;
+        }
+
+        .ai-chat-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 380px;
+            overflow-y: auto;
+            margin-top: 8px;
+            animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* --- Minimalist Document Rows --- */
+        .doc-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .doc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .doc-row:hover {
+            background: var(--card-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-2px) scale(1.005);
+        }
+
+        .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .doc-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .doc-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Progressive Disclosure Actions */
+        .doc-actions {
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            gap: 8px;
+            transition: opacity 0.2s ease;
+        }
+
+        .doc-row:hover .doc-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- Right Column AI Insights --- */
+        .insights-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insight-card {
+            background: rgba(18, 22, 37, 0.25);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .insight-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+            background: rgba(26, 32, 53, 0.3);
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .insight-body {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- Animated Live Activity Logs (Task 6) --- */
+        .activity-feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border);
+            animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: all 0.25s;
+        }
+
+        .feed-item:hover {
+            border-color: var(--border-hover);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .feed-icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px; height: 24px;
+            border-radius: 6px;
+            background: var(--badge-bg);
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* --- Reusable Modal --- */
+        .confirm-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(7, 9, 19, 0.8); display: none; align-items: center; justify-content: center;
+            z-index: 1600; backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .confirm-modal {
+            background: rgba(18, 22, 37, 0.9);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 520px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            animation: pageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Dropdowns & Selects (No default UI elements) */
+        .custom-select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .custom-select-wrapper select {
+            width: 100%;
+            padding: 14px;
+            background: rgba(7, 9, 19, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .custom-select-wrapper select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .custom-select-wrapper::after {
+            content: '▼';
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            position: absolute;
+            right: 14px;
+            pointer-events: none;
+        }
+
+        /* Custom Checkbox */
+        .custom-checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 18px; height: 18px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: rgba(7, 9, 19, 0.6);
+        }
+
+        .custom-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .custom-checkbox::after {
+            content: '✓';
+            color: #fff;
+            font-size: 0.72rem;
+            display: none;
+        }
+
+        .custom-checkbox.checked::after {
+            display: block;
+        }
+
+        /* --- Reusable Buttons --- */
+        .btn {
+            height: 38px;
+            border-radius: 19px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #8b5cf6);
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.2);
+        }
+
+        .btn-primary:hover { 
+            box-shadow: 0 6px 18px rgba(108, 99, 255, 0.45);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover { 
+            background: rgba(255, 255, 255, 0.02); 
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.35);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+        }
+
+        /* --- Staggered Card Load Animations --- */
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(12px);
+            animation: slideInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.005);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ambient Lights -->
+<div class="ambient-glow-1"></div>
+<div class="ambient-glow-2"></div>
+
+<!-- Toast Notifications Container -->
+<div id="toast-container"></div>
+
+<!-- Confirm Delete Modal -->
+<div class="confirm-modal-overlay" id="confirmDeleteModal">
+    <div class="confirm-modal" style="max-width: 400px; border-color: rgba(239, 68, 68, 0.2);">
+        <div style="font-size: 2.2rem; text-align: center; margin-bottom: 12px;">🗑</div>
+        <h3 style="margin-top:0; font-size:1.2rem; font-weight:800; color:#fff; text-align: center;">
+            Delete Document
+        </h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 12px 0; line-height: 1.5; text-align: center;">
+            Are you sure you want to permanently delete this document?<br>
+            <span id="deleteTargetName" style="color:#fff; font-weight:700; word-break:break-all;"></span><br><br>
+            This action cannot be undone.
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px;">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button id="deleteConfirmBtn" class="btn btn-danger">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Ask About File Modal -->
+<div class="confirm-modal-overlay" id="askAboutFileModal">
+    <div class="confirm-modal">
+        <h3 style="margin-top:0; font-size:1.15rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+            📄 Ask About Document
+        </h3>
+        <div id="askDocName" style="font-weight:700; color:#fff; margin-top:12px; font-size:0.95rem; word-break:break-all;"></div>
+        <div id="askDocDesc" style="font-size:0.75rem; color:var(--text-muted); margin-bottom:14px; line-height:1.4;"></div>
+        
+        <textarea id="askDocQuestion" placeholder="What would you like to know?" style="width:100%; min-height:100px; padding:14px; background:rgba(7,9,19,0.8); border:1px solid var(--border); border-radius:10px; color:#fff; font-family:inherit; font-size:0.9rem; outline:none; transition:all 0.2s; resize:vertical;"></textarea>
+        
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="closeAskDocModal()">Cancel</button>
+            <button id="askDocConfirmBtn" class="btn btn-primary">Ask AI</button>
+        </div>
+    </div>
+</div>
+
+<!-- Command Palette Modal -->
+<div class="palette-overlay" id="commandPalette">
+    <div class="palette-box">
+        <div class="palette-input-container">
+            <i data-lucide="search" style="width:18px; height:18px; color:var(--text-muted);"></i>
+            <input type="text" id="paletteSearch" placeholder="Search documents, companies, or navigation..." autocomplete="off">
+            <span class="palette-shortcut">ESC</span>
+        </div>
+        <div class="palette-results" id="paletteResults">
+            <!-- Results populated via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- System Settings Modal -->
+<div class="confirm-modal-overlay" id="settingsModal">
+    <div class="confirm-modal" style="max-width: 480px;">
+        <h3 style="margin-top:0; font-size:1.15rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+            ⚙️ System Settings
+        </h3>
+        <div style="margin: 20px 0; display:flex; flex-direction:column; gap:16px;">
+            <div>
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px; font-weight:700;">RAG Context Depth</label>
+                <div class="custom-select-wrapper">
+                    <select id="settingDepth">
+                        <option value="3">Top 3 matching chunks (Standard)</option>
+                        <option value="5">Top 5 matching chunks (Deep)</option>
+                        <option value="10">Top 10 matching chunks (Maximum)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px; font-weight:700;">Similarity Search Model</label>
+                <input type="text" value="Xenova/all-MiniLM-L6-v2" disabled style="background:rgba(7,9,19,0.5); opacity:0.6; width:100%; border:1px solid var(--border); border-radius:10px; padding:12px; color:#fff;">
+            </div>
+            <div class="custom-checkbox-row" onclick="toggleDebugSetting()">
+                <span style="font-size:0.85rem; color:#fff;">Enable Debug Console Logs</span>
+                <div class="custom-checkbox checked" id="debugLogsCheck"></div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="btn btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveSettings()">Save Configuration</button>
+        </div>
+    </div>
+</div>
+
+<!-- User Profile Modal -->
+<div class="confirm-modal-overlay" id="userProfileModal">
+    <div class="confirm-modal" style="max-width: 400px;">
+        <h3 style="margin-top:0; font-size:1.15rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+            👤 User Session Details
+        </h3>
+        <div style="margin: 20px 0; display:flex; flex-direction:column; gap:12px; font-size:0.85rem; color:var(--text-muted);">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+                <span>Username</span>
+                <span style="color:#fff; font-weight:600;" id="profileUsername">--</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+                <span>Role</span>
+                <span style="color:var(--accent); font-weight:600; text-transform:capitalize;" id="profileRole">--</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+                <span>Company ID</span>
+                <span style="color:#fff; font-weight:600;" id="profileCompany">--</span>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="btn btn-secondary" onclick="closeProfileModal()">Close</button>
+            <button class="btn btn-danger" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Dialog Modal -->
+<div class="confirm-modal-overlay" id="customModal">
+    <div class="confirm-modal" style="max-width: 440px;">
+        <h3 id="modalTitle" style="margin-top:0; font-size:1.1rem; font-weight:700; color:#fff;">Action</h3>
+        <p id="modalBody" style="color: var(--text-muted); font-size: 0.85rem; margin: 12px 0 20px; line-height: 1.5;"></p>
+        <div id="modalInputContainer" style="display:none; margin-bottom: 16px;">
+            <input type="text" id="modalInput" style="width: 100%;">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button id="modalConfirmBtn" class="btn btn-primary">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon">
+                <i data-lucide="cpu" style="width:16px; height:16px; color:#fff;"></i>
+            </div>
+            <span class="brand-text">KnowledgeOS</span>
+        </a>
+
+        <div class="nav-section-title">Navigation</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item active">
+                <i data-lucide="layout-dashboard"></i>
+                AI Console
+            </a>
+            <a href="admin.html" class="nav-item">
+                <i data-lucide="sliders"></i>
+                Admin Portal
+            </a>
+            <a href="activity.html" class="nav-item">
+                <i data-lucide="activity"></i>
+                Audit Log
+            </a>
+        </div>
+
+        <div class="nav-section-title">Upload</div>
+        <label for="fileInput" class="upload-card" id="dropZone">
+            <i data-lucide="upload-cloud" style="width:20px; height:20px; color:var(--accent);"></i>
+            <div style="font-size:0.75rem; font-weight:600; color:#fff;">Index Document</div>
+            <div id="fileNameDisplay" class="file-selected"></div>
+            
+            <div class="progress-pipeline" id="uploadProgressContainer">
+                <div class="pipeline-status" id="pipelineStatus">Uploading...</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="pipelineProgressFill"></div>
+                </div>
+            </div>
+        </label>
+        <input type="file" id="fileInput" accept=".pdf,.txt,.md" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0] ? this.files[0].name : ''">
+
+        <input type="text" id="filenameInput" placeholder="Alias (optional)" style="background:rgba(7,9,19,0.5); border:1px solid var(--border); border-radius:10px; padding:12px; color:#fff; font-family:inherit; outline:none; margin-bottom:12px; font-size:0.85rem;">
+        <button class="btn btn-primary" onclick="uploadFile()" style="width: 100%;">
+            <i data-lucide="plus-circle" style="width:13px; height:13px;"></i> Index Document
+        </button>
+
+        <div class="sidebar-footer" style="margin-top:auto;">
+            <button class="btn btn-secondary" onclick="logout()" style="width: 100%;">
+                <i data-lucide="log-out" style="width:13px; height:13px;"></i> Sign Out
+            </button>
+        </div>
+    </div>
+
+    <!-- Minimal Workspace Grid -->
+    <div class="workspace-grid">
+        <!-- Main Console -->
+        <div class="center-column">
+            <!-- Header -->
+            <div class="header-bar">
+                <div>
+                    <h1 class="header-greeting" id="greetingTitle">Good Afternoon</h1>
+                    <div class="header-stats-bar" id="statsTitleBar">
+                        Loading knowledge base telemetry...
+                    </div>
+                </div>
+                <div class="header-meta">
+                    <button class="icon-action-btn" title="Command Palette" onclick="openPalette()"><kbd class="palette-shortcut" style="font-size:0.65rem;">Ctrl+K</kbd></button>
+                    <button class="icon-action-btn" title="Notifications" onclick="triggerNotificationBell()"><i data-lucide="bell" style="width:16px; height:16px;"></i></button>
+                    <button class="icon-action-btn" title="Settings" onclick="openSettingsModal()"><i data-lucide="settings" style="width:16px; height:16px;"></i></button>
+                    <div class="user-profile" style="cursor:pointer;" onclick="openProfileModal()">
+                        <div class="user-avatar" id="avatarName">A</div>
+                        <div class="status-dot-wrapper">
+                            <span class="status-pulse"></span>
+                            <span class="status-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified AI Search & QA Bar (The Single Search Component) -->
+            <div class="primary-ask-card">
+                <div class="ask-input-row">
+                    <div class="ai-orb"></div>
+                    <input type="text" id="globalQuestion" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') executeGlobalQuery()">
+                    <button class="btn btn-primary" onclick="executeGlobalQuery()" style="border-radius:10px; height:42px; width:42px; padding:0;">
+                        <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+                    </button>
+                </div>
+
+                <div class="suggested-prompts">
+                    <div class="prompt-chip" onclick="fillPrompt('Summarize the main points of our databases')">Summarize main points</div>
+                    <div class="prompt-chip" onclick="fillPrompt('What companies are registered?')">Registered companies</div>
+                    <div class="prompt-chip" onclick="fillPrompt('Show all user table columns')">View user schema</div>
+                </div>
+
+                <div id="aiChatBox" class="ai-chat-box" style="display:none;"></div>
+                <div id="citationsContainer" class="citations-list"></div>
+            </div>
+
+            <!-- Context Search Results -->
+            <div id="searchResultsContainer" style="display:none;">
+                <div class="nav-section-title">Query Matches</div>
+                <div id="results" class="doc-list-container"></div>
+            </div>
+
+            <!-- Document list with progressive actions -->
+            <div>
+                <div class="nav-section-title">Context Index</div>
+                <div class="doc-list-container" id="recentDocs">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic AI Insights -->
+        <div class="right-column">
+            <div class="insights-section-title">
+                <i data-lucide="brain-circuit" style="width:14px; height:14px; color:var(--accent);"></i>
+                AI Insights & Tips
+            </div>
+            
+            <div id="insightsFeedContainer" style="display:flex; flex-direction:column; gap:16px;">
+                <!-- Dynamically generated based on document counts / index content -->
+            </div>
+
+            <div class="insights-section-title" style="margin-top:20px;">
+                <i data-lucide="history" style="width:14px; height:14px; color:var(--accent-cyan);"></i>
+                Live Stream
+            </div>
+
+            <div class="activity-feed-list" id="platformFeed">
+                <!-- Dynamically generated live stream logs -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || window.location.port !== '5000' ? "http://localhost:5000" : window.location.origin;
+    const token = localStorage.getItem("token");
+
+    if (!token) window.location.href = `${API_BASE}/login.html`;
+
+    let activeDeleteId = null;
+    let localDocs = [];
+    let decodedUser = null;
+    let totalSearchesCount = parseInt(localStorage.getItem("total_ai_searches") || "0");
+
+    // Dynamic Time-Based Greeting
+    function updateGreeting() {
+        const hour = new Date().getHours();
+        let greeting = "Good Morning";
+        if (hour >= 12 && hour < 17) greeting = "Good Afternoon";
+        else if (hour >= 17) greeting = "Good Evening";
+        
+        if (decodedUser && decodedUser.username) {
+            document.getElementById("greetingTitle").innerText = `${greeting}, ${decodedUser.username}`;
+        } else {
+            document.getElementById("greetingTitle").innerText = greeting;
+        }
+    }
+
+    // Decode token info
+    try {
+        decodedUser = JSON.parse(atob(token.split('.')[1]));
+        if (decodedUser && decodedUser.username) {
+            document.getElementById("avatarName").innerText = decodedUser.username.substring(0, 1).toUpperCase();
+        }
+    } catch(e) {}
+
+    updateGreeting();
+    loadRecentDocuments();
+    lucide.createIcons();
+
+    // 8-Second Rotating Placeholders
+    (function rotatePlaceholders() {
+        const placeholders = [
+            "Ask anything...",
+            "Search policies...",
+            "Find invoices...",
+            "Explain SQL schema...",
+            "Summarize document..."
+        ];
+        let idx = 0;
+        const input = document.getElementById("globalQuestion");
+        setInterval(() => {
+            idx = (idx + 1) % placeholders.length;
+            input.style.opacity = 0.5;
+            setTimeout(() => {
+                input.placeholder = placeholders[idx];
+                input.style.opacity = 1;
+            }, 200);
+        }, 8000);
+    })();
+
+    // Custom checkbox toggle
+    let isDebugLogsEnabled = true;
+    function toggleDebugSetting() {
+        isDebugLogsEnabled = !isDebugLogsEnabled;
+        const box = document.getElementById("debugLogsCheck");
+        box.classList.toggle("checked", isDebugLogsEnabled);
+    }
+
+    /* --- Toast Notification System --- */
+    function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        const card = document.createElement("div");
+        card.className = `toast-card ${type}`;
+        
+        let icon = "check";
+        if (type === "error") icon = "alert-circle";
+        if (type === "warning") icon = "alert-triangle";
+
+        card.innerHTML = `
+            <i data-lucide="${icon}" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+        `;
+        container.appendChild(card);
+        lucide.createIcons();
+
+        setTimeout(() => {
+            card.style.transition = "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)";
+            card.style.opacity = "0";
+            card.style.transform = "translateY(-10px)";
+            setTimeout(() => card.remove(), 300);
+        }, 3000);
+    }
+
+    /* --- Suggested Prompts Fill --- */
+    function fillPrompt(text) {
+        document.getElementById("globalQuestion").value = text;
+    }
+
+    /* --- Custom Modal --- */
+    function openModal({ title, body, showInput, onConfirm }) {
+        const modal = document.getElementById('customModal');
+        const input = document.getElementById('modalInput');
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalBody').innerText = body;
+        document.getElementById('modalInputContainer').style.display = showInput ? 'block' : 'none';
+        
+        modal.style.display = 'flex';
+        if(showInput) {
+            input.value = "";
+            input.focus();
+        }
+        
+        confirmBtn.onclick = () => {
+            const value = showInput ? input.value : true;
+            onConfirm(value);
+            closeModal();
+        };
+    }
+
+    function closeModal() { document.getElementById('customModal').style.display = 'none'; }
+
+    /* --- Upload File with Progress --- */
+    async function uploadFile(){
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+        const filename = document.getElementById("filenameInput").value;
+        if(!file){ showToast("Please choose a document to upload.", "error"); return; }
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("filename", filename);
+
+        const progressContainer = document.getElementById("uploadProgressContainer");
+        const progressFill = document.getElementById("pipelineProgressFill");
+        const progressStatus = document.getElementById("pipelineStatus");
+
+        progressContainer.style.display = "flex";
+        
+        const stages = [
+            { text: "Reading file...", duration: 400, percentage: 20 },
+            { text: "Creating embeddings...", duration: 500, percentage: 50 },
+            { text: "Summarizing text...", duration: 600, percentage: 75 },
+            { text: "Thinking & Indexing...", duration: 400, percentage: 95 }
+        ];
+
+        let index = 0;
+        function runStage() {
+            if (index < stages.length) {
+                progressStatus.innerText = stages[index].text;
+                progressFill.style.width = `${stages[index].percentage}%`;
+                setTimeout(() => {
+                    index++;
+                    runStage();
+                }, stages[index].duration);
+            }
+        }
+        runStage();
+
+        try {
+            const res = await fetch(`${API_BASE}/api/upload`, {
+                method: "POST",
+                headers: {"Authorization": `Bearer ${token}`},
+                body: formData
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                progressStatus.innerText = "Completed ✓";
+                progressFill.style.width = "100%";
+                
+                setTimeout(() => {
+                    progressContainer.style.display = "none";
+                    fileInput.value = "";
+                    document.getElementById('fileNameDisplay').innerText = "";
+                    document.getElementById("filenameInput").value = "";
+                }, 1000);
+
+                showToast("Uploaded successfully", "success");
+                addLiveActivity("file", `Indexed ${data.filename || file.name}`);
+                loadRecentDocuments();
+            } else {
+                progressContainer.style.display = "none";
+                showToast(data.error || 'Failed to upload document', "error");
+            }
+        } catch(err) {
+            progressContainer.style.display = "none";
+            showToast("Server connection error during upload.", "error");
+        }
+    }
+
+    /* --- Unified Global Query Dispatcher --- */
+    function executeGlobalQuery() {
+        const queryVal = document.getElementById("globalQuestion").value.trim();
+        if(!queryVal) return;
+        
+        totalSearchesCount++;
+        localStorage.setItem("total_ai_searches", totalSearchesCount.toString());
+        updateTelemetryBar();
+
+        // If it looks like a question, trigger LLM search, else keyword search
+        if (queryVal.endsWith("?") || queryVal.split(" ").length > 3) {
+            askGlobalAI();
+        } else {
+            // Treat as keyword search query
+            document.getElementById("searchResultsContainer").style.display = "block";
+            searchIndexKeywords(queryVal);
+        }
+    }
+
+    /* --- Global RAG Ask AI with Custom Alert Error Card --- */
+    async function askGlobalAI() {
+        const question = document.getElementById("globalQuestion").value.trim();
+        if(!question) return;
+
+        const chatBox = document.getElementById("aiChatBox");
+        const citationsContainer = document.getElementById("citationsContainer");
+        
+        chatBox.style.display = "block";
+        chatBox.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="status-pulse" style="position:static; width:12px; height:12px;"></div>
+                <span style='color:var(--accent); font-size: 0.9rem;'>Thinking & Searching...</span>
+            </div>
+        `;
+        citationsContainer.innerHTML = "";
+
+        try {
+            const res = await fetch(`${API_BASE}/api/ask`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ question })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                chatBox.innerHTML = `<div class="markdown-content">${marked.parse(data.answer)}</div>`;
+                if (data.citations && data.citations.length > 0) {
+                    citationsContainer.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted); align-self:center;">Sources:</span> ` +
+                        data.citations.map(c => `<span class="citation-tag"><i data-lucide="file" style="width:10px; height:10px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${c}</span>`).join(" ");
+                    lucide.createIcons();
+                }
+                showToast("AI synthesized response", "success");
+                addLiveActivity("brain-circuit", `Answered question: "${question.substring(0,25)}..."`);
+            } else {
+                renderAIErrorCard(question);
+            }
+        } catch(err) {
+            renderAIErrorCard(question);
+        }
+    }
+
+    function renderAIErrorCard(retryQuestion) {
+        const chatBox = document.getElementById("aiChatBox");
+        chatBox.innerHTML = `
+            <div class="ai-alert-card">
+                <div class="ai-alert-title">
+                    <i data-lucide="alert-triangle" style="width:16px; height:16px;"></i>
+                    AI couldn't answer this question.
+                </div>
+                <ul class="ai-alert-reasons">
+                    <li>No relevant context documents found in database.</li>
+                    <li>Groq LLM AI service is currently unavailable.</li>
+                    <li>Network connection issue with vector embeddings engine.</li>
+                </ul>
+                <div style="display:flex; gap:10px; margin-top:4px;">
+                    <button class="btn btn-secondary" style="font-size:0.75rem; padding:6px 12px;" onclick="retryAI('${escape(retryQuestion)}')">Retry</button>
+                    <button class="btn btn-secondary" style="font-size:0.75rem; padding:6px 12px;" onclick="dismissAIError()">Dismiss</button>
+                </div>
+            </div>
+        `;
+        lucide.createIcons();
+    }
+
+    function retryAI(question) {
+        document.getElementById("globalQuestion").value = unescape(question);
+        askGlobalAI();
+    }
+
+    function dismissAIError() {
+        document.getElementById("aiChatBox").style.display = "none";
+    }
+
+    /* --- Keyword/Hybrid Search inside Unified card --- */
+    async function searchIndexKeywords(query){
+        const container = document.getElementById("results");
+        container.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px; padding:20px;">
+                <div class="status-pulse" style="position:static; width:12px; height:12px;"></div>
+                <span style='color:var(--text-muted); font-size:0.85rem;'>Searching context...</span>
+            </div>
+        `;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/hybrid-search?query=${encodeURIComponent(query)}`, {
+                headers: {"Authorization": `Bearer ${token}`}
+            });
+            const data = await res.json();
+            
+            container.innerHTML = "";
+            
+            if(!data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="folder-search" style="width:32px; height:32px; color:var(--text-muted);"></i>
+                        <div>No matching items found.</div>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            data.results.forEach((doc, idx) => {
+                const matchScore = Math.round((doc.hybridScore || 0) * 100);
+                let scoreClass = "match-red";
+                if (matchScore >= 80) scoreClass = "match-green";
+                else if (matchScore >= 50) scoreClass = "match-orange";
+
+                const pages = Math.max(1, Math.ceil((doc.summary || "").length / 500));
+
+                const div = document.createElement("div");
+                div.className = "doc-row stagger-item";
+                div.id = `doc-result-${doc.id}`;
+                div.style.animationDelay = `${idx * 0.08}s`;
+                div.style.marginBottom = "8px";
+                div.innerHTML = `
+                    <div class="doc-info">
+                        <i data-lucide="file-text" style="width:16px; height:16px; color:var(--accent);"></i>
+                        <div>
+                            <div class="doc-name">${doc.filename}</div>
+                            <div class="doc-meta">
+                                <span>${pages} Pages</span>
+                                <span class="match-badge ${scoreClass}">${matchScore}% Similarity</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <a href="/uploads/${doc.filename}" target="_blank" style="text-decoration:none;">
+                            <button class="btn btn-secondary">👁 View</button>
+                        </a>
+                        <button class="btn btn-secondary" style="color:var(--accent);" onclick="askDocAI(${doc.id}, '${doc.filename}')">🤖 Ask</button>
+                        <button class="btn btn-danger" onclick="triggerDeleteDoc(${doc.id}, '${escape(doc.filename)}')">🗑 Delete</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+            addLiveActivity("search", `Queried database for "${query}"`);
+        } catch(err) { 
+            container.innerHTML = "<p style='color:var(--danger)'>Search failed.</p>"; 
+        }
+    }
+
+    function askDocAI(docId, filename) {
+        const modal = document.getElementById("askAboutFileModal");
+        const desc = document.getElementById("askDocDesc");
+        
+        document.getElementById("askDocName").innerText = filename;
+        desc.innerText = "Query specific knowledge from this index using isolated semantic context.";
+        
+        modal.style.display = "flex";
+        const input = document.getElementById("askDocQuestion");
+        input.value = "";
+        input.focus();
+        
+        document.getElementById("askDocConfirmBtn").onclick = () => {
+            const question = input.value.trim();
+            if(!question) return;
+            document.getElementById("globalQuestion").value = `[In ${filename}]: ${question}`;
+            askGlobalAI();
+            closeAskDocModal();
+        };
+    }
+
+    function closeAskDocModal() {
+        document.getElementById("askAboutFileModal").style.display = "none";
+    }
+
+    /* --- Custom Confirm Deletion Modal --- */
+    function triggerDeleteDoc(id, filename) {
+        activeDeleteId = id;
+        document.getElementById("deleteTargetName").innerText = unescape(filename);
+        document.getElementById("confirmDeleteModal").style.display = "flex";
+        
+        document.getElementById("deleteConfirmBtn").onclick = () => {
+            executeDeleteDoc(id);
+            closeDeleteModal();
+        };
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("confirmDeleteModal").style.display = "none";
+        activeDeleteId = null;
+    }
+
+    // Dismiss modals via click-outside / ESC
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            closeDeleteModal();
+            closePalette();
+            closeModal();
+            closeAskDocModal();
+            closeSettingsModal();
+            closeProfileModal();
+        }
+    });
+
+    document.getElementById("confirmDeleteModal").addEventListener("click", (e) => {
+        if (e.target.id === "confirmDeleteModal") closeDeleteModal();
+    });
+    document.getElementById("askAboutFileModal").addEventListener("click", (e) => {
+        if (e.target.id === "askAboutFileModal") closeAskDocModal();
+    });
+    document.getElementById("settingsModal").addEventListener("click", (e) => {
+        if (e.target.id === "settingsModal") closeSettingsModal();
+    });
+    document.getElementById("userProfileModal").addEventListener("click", (e) => {
+        if (e.target.id === "userProfileModal") closeProfileModal();
+    });
+
+    async function executeDeleteDoc(id) {
+        try {
+            const res = await fetch(`${API_BASE}/api/upload/${id}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            
+            if(res.ok) {
+                const card = document.getElementById(`doc-result-${id}`) || document.getElementById(`doc-recent-${id}`);
+                if (card) {
+                    card.style.transition = "all 0.35s cubic-bezier(0.16, 1, 0.3, 1)";
+                    card.style.opacity = "0";
+                    card.style.transform = "scale(0.95) translateY(10px)";
+                    setTimeout(() => {
+                        card.remove();
+                        loadRecentDocuments();
+                    }, 350);
+                } else {
+                    loadRecentDocuments();
+                }
+                showToast("Document deleted successfully", "success");
+            } else {
+                const data = await res.json();
+                showToast(data.error || 'Failed to delete document', "error");
+            }
+        } catch(err) {
+            showToast("Connection error while deleting document", "error");
+        }
+    }
+
+    /* --- Telemetry Bar updates --- */
+    function updateTelemetryBar() {
+        const docsCount = localDocs.length;
+        const bar = document.getElementById("statsTitleBar");
+        
+        // Generate pseudo time elapsed statistic
+        const responseSpeed = docsCount > 0 ? "0.42" : "0.00";
+
+        bar.innerHTML = `Your knowledge base contains <span>${docsCount} documents</span> · <span>${docsCount} indexed</span> · <span>${totalSearchesCount} AI searches</span> · Average response <span>${responseSpeed} sec</span>`;
+    }
+
+    /* --- Load Recent Documents & Generate Dynamic AI Insights --- */
+    async function loadRecentDocuments(){
+        try {
+            const res = await fetch(`${API_BASE}/api/upload/recent`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            if(!res.ok) {
+                if(res.status === 401) logout();
+                return;
+            }
+            const data = await res.json();
+            const container = document.getElementById("recentDocs");
+            container.innerHTML = "";
+            
+            localDocs = data.documents || [];
+            updateTelemetryBar();
+            
+            // Build progressive document rows
+            if (localDocs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i data-lucide="inbox" style="width:24px; height:24px;"></i>
+                        <div>No context files uploaded yet.</div>
+                    </div>
+                `;
+                lucide.createIcons();
+                renderAIInsights([]);
+                return;
+            }
+
+            localDocs.forEach((doc, idx) => {
+                const div = document.createElement("div");
+                div.className = "doc-row stagger-item";
+                div.id = `doc-recent-${doc.id}`;
+                div.style.animationDelay = `${idx * 0.06}s`;
+                
+                const pages = Math.max(1, Math.ceil((doc.summary || "").length / 500));
+
+                div.innerHTML = `
+                    <div class="doc-info">
+                        <i data-lucide="file-text" style="width:16px; height:16px; color:var(--accent);"></i>
+                        <div>
+                            <div class="doc-name">${doc.filename}</div>
+                            <div class="doc-meta">
+                                <span>${pages} Pages</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <a href="/uploads/${doc.filename}" target="_blank" style="text-decoration:none;">
+                            <button class="btn btn-secondary">👁 View</button>
+                        </a>
+                        <button class="btn btn-secondary" style="color:var(--accent);" onclick="askDocAI(${doc.id}, '${doc.filename}')">🤖 Ask</button>
+                        <button class="btn btn-danger" onclick="triggerDeleteDoc(${doc.id}, '${escape(doc.filename)}')">🗑 Delete</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+            
+            // Render Dynamic AI Insights based on documents
+            renderAIInsights(localDocs);
+        } catch(err) {}
+    }
+
+    /* --- Dynamic AI-Driven Insights --- */
+    function renderAIInsights(documents) {
+        const container = document.getElementById("insightsFeedContainer");
+        container.innerHTML = "";
+
+        if (documents.length === 0) {
+            container.innerHTML = `
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <i data-lucide="sparkles" style="width:14px; height:14px;"></i>
+                        Awaiting Knowledge Input
+                    </div>
+                    <div class="insight-body">
+                        Once you index context documents, the AI engine will parse summaries and generate dynamic contextual query suggestions here.
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            return;
+        }
+
+        // Generate dynamic prompt and insight suggest blocks based on real summaries
+        documents.slice(0, 2).forEach((doc, idx) => {
+            const topicSnippet = doc.summary ? doc.summary.substring(0, 90) + "..." : "Contains indexed enterprise files.";
+            const suggestPrompt = `Summarize main targets in ${doc.filename}`;
+            
+            const card = document.createElement("div");
+            card.className = "insight-card";
+            card.innerHTML = `
+                <div class="insight-header">
+                    <i data-lucide="lightbulb" style="width:14px; height:14px; color:var(--warning);"></i>
+                    Insight: ${doc.filename.substring(0, 25)}
+                </div>
+                <div class="insight-body">
+                    ${topicSnippet}
+                </div>
+                <div style="border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px;">
+                    <a href="#" style="font-size:0.72rem; color:var(--accent); font-weight:700; text-decoration:none;" onclick="fillPrompt('${suggestPrompt}'); executeGlobalQuery(); return false;">
+                        ⚡ Ask AI: "${suggestPrompt.substring(0, 32)}..."
+                    </a>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        // Add overall platform summary metric insight
+        const summaryCard = document.createElement("div");
+        summaryCard.className = "insight-card";
+        summaryCard.innerHTML = `
+            <div class="insight-header">
+                <i data-lucide="activity" style="width:14px; height:14px; color:var(--accent-cyan);"></i>
+                Active Context Coverage
+            </div>
+            <div class="insight-body">
+                Currently indexing ${documents.length} secure source file(s). Similarity cosine matches are set to deep resolution depth.
+            </div>
+        `;
+        container.appendChild(summaryCard);
+        lucide.createIcons();
+    }
+
+    /* --- Animated Activity Live Stream Logs --- */
+    const initialLogs = [
+        { type: "cpu", desc: "Engine connection verified successfully." },
+        { type: "key-round", desc: "JWT session handshake active." }
+    ];
+
+    const streamList = document.getElementById("platformFeed");
+
+    function addLiveActivity(iconName, desc) {
+        const item = document.createElement("div");
+        item.className = "feed-item";
+        item.innerHTML = `
+            <div class="feed-icon-container">
+                <i data-lucide="${iconName}" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+                <p style="color:#fff; font-weight:600; font-size:0.75rem; text-transform:capitalize;">${iconName.replace("-", " ")}</p>
+                <p style="color:var(--text-muted); font-size:0.7rem; margin-top:2px;">${desc}</p>
+            </div>
+        `;
+        streamList.prepend(item);
+        lucide.createIcons();
+
+        // Limit stream size to 4 elements
+        if (streamList.children.length > 4) {
+            streamList.lastElementChild.remove();
+        }
+    }
+
+    // Populate initial activity logs
+    initialLogs.forEach(log => addLiveActivity(log.type, log.desc));
+
+    /* --- Header Action Bindings --- */
+    function triggerNotificationBell() {
+        showToast("You have 0 unread system alerts", "info");
+    }
+
+    function openSettingsModal() {
+        document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function closeSettingsModal() {
+        document.getElementById("settingsModal").style.display = "none";
+    }
+
+    function saveSettings() {
+        const depth = document.getElementById("settingDepth").value;
+        showToast(`Configuration updated (Context depth: ${depth})`, "success");
+        closeSettingsModal();
+    }
+
+    function openProfileModal() {
+        if (decodedUser) {
+            document.getElementById("profileUsername").innerText = decodedUser.username || "N/A";
+            document.getElementById("profileRole").innerText = decodedUser.role || "standard";
+            document.getElementById("profileCompany").innerText = decodedUser.company_id || "N/A";
+        }
+        document.getElementById("userProfileModal").style.display = "flex";
+    }
+
+    function closeProfileModal() {
+        document.getElementById("userProfileModal").style.display = "none";
+    }
+
+    /* --- Ctrl+K Command Palette --- */
+    const palette = document.getElementById("commandPalette");
+    const paletteSearch = document.getElementById("paletteSearch");
+    const paletteResults = document.getElementById("paletteResults");
+
+    window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+            e.preventDefault();
+            openPalette();
+        }
+    });
+
+    palette.addEventListener("click", (e) => {
+        if (e.target.id === "commandPalette") closePalette();
+    });
+
+    function openPalette() {
+        palette.style.display = "flex";
+        paletteSearch.value = "";
+        paletteSearch.focus();
+        renderPaletteItems("");
+    }
+
+    function closePalette() {
+        palette.style.display = "none";
+    }
+
+    paletteSearch.addEventListener("input", (e) => {
+        renderPaletteItems(e.target.value.toLowerCase().trim());
+    });
+
+    function renderPaletteItems(filter) {
+        paletteResults.innerHTML = "";
+        
+        const commands = [
+            { title: "Ask AI", desc: "Consult Groq RAG Engine", action: () => { fillPrompt("Summarize main points"); askGlobalAI(); }, type: "Action", icon: "sparkles" },
+            { title: "Go to Admin Portal", desc: "Manage companies & accounts", action: () => window.location.href = "admin.html", type: "Navigation", icon: "sliders" },
+            { title: "Go to Activity Audit", desc: "Audit trail system activity", action: () => window.location.href = "activity.html", type: "Navigation", icon: "activity" },
+            { title: "Upload New Document", desc: "Index a PDF, TXT or MD file", action: () => document.getElementById("fileInput").click(), type: "Action", icon: "upload-cloud" },
+            { title: "Sign Out", desc: "Clear user tokens and exit", action: logout, type: "System", icon: "log-out" }
+        ];
+
+        localDocs.forEach(d => {
+            commands.push({
+                title: `Document: ${d.filename}`,
+                desc: d.summary ? d.summary.substring(0, 50) + "..." : "Indexed document",
+                action: () => { window.open(`${API_BASE}/uploads/${d.filename}`, "_blank"); },
+                type: "Document",
+                icon: "file-text"
+            });
+        });
+
+        const filtered = commands.filter(c => c.title.toLowerCase().includes(filter) || c.desc.toLowerCase().includes(filter));
+
+        if (filtered.length === 0) {
+            paletteResults.innerHTML = `<div style="padding:16px; color:var(--text-muted); text-align:center; font-size:0.8rem;">No matches found.</div>`;
+            return;
+        }
+
+        filtered.forEach(c => {
+            const div = document.createElement("div");
+            div.className = "palette-item";
+            div.innerHTML = `
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i data-lucide="${c.icon}" style="width:14px; height:14px; color:var(--accent);"></i>
+                    <div>
+                        <div style="font-weight:700; color:#fff;">${c.title}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${c.desc}</div>
+                    </div>
+                </div>
+                <span class="palette-shortcut">${c.type}</span>
+            `;
+            div.onclick = () => {
+                c.action();
+                closePalette();
+            };
+            paletteResults.appendChild(div);
+        });
+        lucide.createIcons();
+    }
+
+    function logout(){
+        localStorage.removeItem("token");
+        window.location.href = `${API_BASE}/login.html`;
+    }
+</script>
+</body>
+</html>

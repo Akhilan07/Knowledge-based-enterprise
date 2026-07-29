@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspaces Directory | KnowledgeOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #07090e;
+            --card-bg: rgba(16, 22, 38, 0.5);
+            --primary: #6366f1;
+            --accent: #818cf8;
+            --text-main: #f3f4f6;
+            --text-muted: #8e9bb0;
+            --border: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+            radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05), transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.04), transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 24px;
+            animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .btn-link {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            margin-bottom: 24px;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .workspace-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .workspace-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            background: rgba(31, 41, 55, 0.8);
+        }
+
+        .workspace-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .workspace-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .pagination {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .pagination button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-nav">
+        <div>
+            <h1 class="page-title">Workspaces Directory</h1>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">Manage multi-tenant workspaces and assigned workspace administrators</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="admin.html" class="btn-link" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="sliders" style="width:14px; height:14px;"></i> Admin Portal</a>
+            <a href="index.html" class="btn-link" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="layout-dashboard" style="width:14px; height:14px;"></i> Dashboard</a>
+        </div>
+    </div>
+
+    <input type="text" id="workspaceSearch" placeholder="Search workspaces..." onkeyup="searchWorkspaces()">
+
+    <div id="workspaceList"></div>
+    <div id="pagination" class="pagination"></div>
+</div>
+
+<script>
+    const API_BASE = window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || window.location.port !== '5000' ? "http://localhost:5000" : window.location.origin;
+    const token = localStorage.getItem("token");
+
+    if (!token) window.location.href = `${API_BASE}/login.html`;
+
+    try {
+        const decodedUser = JSON.parse(atob(token.split('.')[1]));
+        if (decodedUser && decodedUser.role !== 'admin' && decodedUser.role !== 'superadmin') {
+            window.location.href = `${API_BASE}/index.html`;
+        }
+    } catch(e) {
+        window.location.href = `${API_BASE}/login.html`;
+    }
+
+    async function loadWorkspaces(page = 1) {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/companies?page=${page}`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const container = document.getElementById("workspaceList");
+            container.innerHTML = "";
+            document.getElementById("pagination").innerHTML = "";
+
+            if (!data.companies || data.companies.length === 0) {
+                container.innerHTML = "<div style='color:var(--text-muted); text-align:center; padding:40px;'>No workspaces found.</div>";
+                return;
+            }
+
+            data.companies.forEach(workspace => {
+                const div = document.createElement("div");
+                div.className = "workspace-card";
+                div.innerHTML = `
+                    <div>
+                        <div class="workspace-name">${workspace.name}</div>
+                        <div class="workspace-meta">Workspace Admins: ${workspace.admins || 0} &bull; Members: ${workspace.users || 0}</div>
+                    </div>
+                    <span style="color:var(--accent); font-weight:bold;">View &rarr;</span>
+                `;
+                div.onclick = () => window.location.href = `workspace.html?id=${workspace.id}`;
+                container.appendChild(div);
+            });
+
+            renderPagination(data.total, page);
+        } catch(e) {
+            document.getElementById("workspaceList").innerHTML = "<div style='color:red; text-align:center;'>Error loading workspaces.</div>";
+        }
+    }
+
+    function renderPagination(total, page) {
+        const pages = Math.ceil(total / 10);
+        const container = document.getElementById("pagination");
+        for (let i = 1; i <= pages; i++) {
+            const btn = document.createElement("button");
+            btn.innerText = i;
+            if (i === page) btn.className = "active";
+            btn.onclick = () => loadWorkspaces(i);
+            container.appendChild(btn);
+        }
+    }
+
+    function searchWorkspaces() {
+        const input = document.getElementById("workspaceSearch").value.toLowerCase();
+        const cards = document.querySelectorAll(".workspace-card");
+        cards.forEach(card => {
+            const name = card.innerText.toLowerCase();
+            card.style.display = name.includes(input) ? "flex" : "none";
+        });
+    }
+
+    loadWorkspaces();
+    lucide.createIcons();
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | KnowledgeOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #07090e;
+            --card-bg: rgba(16, 22, 38, 0.4);
+            --card-hover: rgba(22, 30, 53, 0.6);
+            --border: rgba(255, 255, 255, 0.04);
+            --border-hover: rgba(255, 255, 255, 0.08);
+            --primary: #5c54e5;
+            --primary-hover: #4b44c9;
+            --accent: #818cf8;
+            --text-main: #f3f4f6;
+            --text-muted: #8e9bb0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(92, 84, 229, 0.05), transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.04), transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 24px;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .btn-link {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-hover);
+        }
+
+        /* --- Stats Grid --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.06), transparent);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            background: var(--card-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* --- Form Sections --- */
+        .grid-forms {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+        }
+
+        .form-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .form-section h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .form-section label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: -10px;
+        }
+
+        .form-section input, .form-section select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(7, 9, 14, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-section input:focus, .form-section select:focus {
+            border-color: var(--primary);
+            background: rgba(7, 9, 14, 0.6);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 15px rgba(92, 84, 229, 0.3);
+        }
+
+        /* --- Toast Notifications --- */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: rgba(15, 17, 26, 0.95);
+            backdrop-filter: blur(20px);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid var(--border-hover);
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes toastSlideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast.error { border-left-color: var(--danger); }
+        .toast.success { border-left-color: var(--success); }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="container">
+    <div class="header-nav">
+        <div>
+            <h1 class="page-title">Workspace Operations</h1>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">Manage multi-tenant workspaces, user accounts, and view platform metrics</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="index.html" class="btn-link" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="layout-dashboard" style="width:14px; height:14px;"></i> Dashboard</a>
+            <a href="workspaces.html" class="btn-link" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="building" style="width:14px; height:14px;"></i> Workspaces Directory</a>
+            <a href="activity.html" class="btn-link" style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="activity" style="width:14px; height:14px;"></i> Audit logs</a>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card" onclick="window.location.href='workspaces.html'">
+            <div class="stat-number" id="companyCount">0</div>
+            <div class="stat-label">Total Workspaces</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="userCount">0</div>
+            <div class="stat-label">Workspace Members</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="adminCount">0</div>
+            <div class="stat-label">Workspace Admins</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="documentCount">0</div>
+            <div class="stat-label">Indexed Documents</div>
+        </div>
+    </div>
+
+    <!-- Forms Section -->
+    <div class="grid-forms">
+        <div class="form-section">
+            <h3>Add New Workspace</h3>
+            <label for="companyName">Workspace Domain Name</label>
+            <input id="companyName" placeholder="e.g. Acme Corporation">
+            <button class="btn-primary" onclick="addCompany()">Register Workspace</button>
+        </div>
+
+        <div class="form-section">
+            <h3>Create User Account</h3>
+            <label for="username">Username</label>
+            <input id="username" placeholder="e.g. johndoe">
+            
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••">
+
+            <label for="role">Role Permission</label>
+            <select id="role">
+                <option value="user">Standard User</option>
+                <option value="admin">System Admin</option>
+                <option value="viewer">Read-only Viewer</option>
+                <option value="superadmin">Super Admin</option>
+            </select>
+
+            <label for="companySelect">Assign Workspace</label>
+            <select id="companySelect">
+                <option value="">Select Target Workspace</option>
+            </select>
+
+            <button class="btn-primary" onclick="addUser()">Create Account</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || window.location.port !== '5000' ? "http://localhost:5000" : window.location.origin;
+    const token = localStorage.getItem("token");
+
+    if (!token) window.location.href = `${API_BASE}/login.html`;
+
+    try {
+        const decodedUser = JSON.parse(atob(token.split('.')[1]));
+        if (decodedUser && decodedUser.role !== 'admin' && decodedUser.role !== 'superadmin') {
+            window.location.href = `${API_BASE}/index.html`;
+        }
+    } catch(e) {
+        window.location.href = `${API_BASE}/login.html`;
+    }
+
+    function showToast(message, type = "success") {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerText = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    async function loadDashboard() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            
+            if (res.status === 403 || res.status === 401) {
+                showToast("Admin privileges required", "error");
+                setTimeout(() => window.location.href = `${API_BASE}/index.html`, 1500);
+                return;
+            }
+
+            const data = await res.json();
+            document.getElementById("companyCount").innerText = data.companies || 0;
+            document.getElementById("userCount").innerText = data.users || 0;
+            document.getElementById("adminCount").innerText = data.admins || 0;
+            document.getElementById("documentCount").innerText = data.documents || 0;
+        } catch(e) {
+            showToast("Failed to load workspace metrics", "error");
+        }
+    }
+
+    async function loadCompaniesDropdown() {
+        try {
+            const res = await fetch(`${API_BASE}/api/workspace`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const dropdown = document.getElementById("companySelect");
+            dropdown.innerHTML = '<option value="">Select Target Workspace</option>';
+            if (data.workspaces) {
+                data.workspaces.forEach(workspace => {
+                    const option = document.createElement("option");
+                    option.value = workspace.workspace_id;
+                    option.textContent = workspace.name;
+                    dropdown.appendChild(option);
+                });
+            }
+        } catch(e) {}
+    }
+
+    async function addCompany() {
+        const nameInput = document.getElementById("companyName");
+        const name = nameInput.value.trim();
+        if(!name) return showToast("Please enter a workspace name", "error");
+
+        try {
+            const res = await fetch(`${API_BASE}/api/workspace`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ name })
+            });
+
+            if(res.ok) {
+                showToast("Workspace added successfully!");
+                nameInput.value = "";
+                loadCompaniesDropdown();
+                loadDashboard();
+            } else {
+                const data = await res.json();
+                showToast(data.error || "Failed to add workspace", "error");
+            }
+        } catch(e) {
+            showToast("Server error", "error");
+        }
+    }
+
+    async function addUser() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const role = document.getElementById("role").value;
+        const workspace_id = document.getElementById("companySelect").value;
+
+        if (!username || !password) return showToast("Missing username or password", "error");
+        if (!workspace_id) return showToast("Please select a target workspace", "error");
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ username, password, role, workspace_id })
+            });
+
+            if (res.ok) {
+                showToast("User account created successfully!");
+                document.getElementById("username").value = "";
+                document.getElementById("password").value = "";
+                loadDashboard();
+            } else {
+                const data = await res.json();
+                showToast(data.error || "User registration failed", "error");
+            }
+        } catch(e) {
+            showToast("Server error", "error");
+        }
+    }
+
+    loadDashboard();
+    loadCompaniesDropdown();
+    lucide.createIcons();
+</script>
+</body>
+</html>
